@@ -1,6 +1,5 @@
 package com.matching.cloth.service;
 
-import com.matching.cloth.models.Clothing;
 import com.matching.cloth.models.MainColorCategory;
 import com.matching.cloth.repositories.MainColorCategoryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,7 +7,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class MainColorCategoryService {
@@ -36,14 +34,6 @@ public class MainColorCategoryService {
                     newMainColorCategory.setMainHex(mainHex);
                     return save(newMainColorCategory);
                 });
-    }
-
-    public List<MainColorCategory> findUniqueMainCategoriesByClothes(List<Clothing> clothes) {
-        return clothes.stream()
-                .map(cloth -> cloth.getSubColorCategory() != null ? cloth.getSubColorCategory().getMainColorCategory() : null)
-                .filter(java.util.Objects::nonNull)
-                .distinct()
-                .collect(Collectors.toList());
     }
 
     public void deleteMainColorCategory(int mainColorCategoryId) {

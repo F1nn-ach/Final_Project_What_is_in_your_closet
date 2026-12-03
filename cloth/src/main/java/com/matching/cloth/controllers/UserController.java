@@ -4,7 +4,6 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -32,7 +31,7 @@ public class UserController {
 
     private final String salt = "fynn$#2";
 
-    @GetMapping("/check-username")
+    // Legacy URL handled by HomeController.
     @ResponseBody
     public boolean checkUsername(@RequestParam String username) {
         if (userService.isUsernameExists(username) || adminService.isExistAdmin(username)) {
@@ -42,13 +41,13 @@ public class UserController {
         return false;
     }
 
-    @GetMapping("/check-email")
+    // Legacy URL handled by HomeController.
     @ResponseBody
     public boolean checkEmail(@RequestParam String email) {
         return userService.isEmailExists(email);
     }
 
-    @PostMapping("/registration")
+    // Legacy URL handled by HomeController.
     public ModelAndView registerUser(@RequestParam("username") String username,
             @RequestParam("password") String password,
             @RequestParam("email") String email,
@@ -144,7 +143,7 @@ public class UserController {
         return "login";
     }
 
-    @GetMapping("/logout")
+    // Legacy URL handled by HomeController.
     public String logout(HttpSession session, HttpServletResponse response, RedirectAttributes redirectAttributes) {
         session.invalidate();
 

@@ -16,13 +16,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.matching.cloth.models.Astrologer;
 import com.matching.cloth.models.LuckyColor;
-import com.matching.cloth.models.LuckyColorItem;
+import com.matching.cloth.models.ColorCategory;
 import com.matching.cloth.models.LuckyColorType;
 import com.matching.cloth.models.LuckyListColor;
 import com.matching.cloth.service.AstrologerService;
 import com.matching.cloth.service.LuckyColorService;
 import com.matching.cloth.service.LuckyColorTypeService;
-import com.matching.cloth.service.LuckyListColorService;
+import com.matching.cloth.service.ColorCategoryService;
 
 @Controller
 public class AdminDashbordController {
@@ -37,7 +37,7 @@ public class AdminDashbordController {
     private LuckyColorTypeService luckyColorTypeService;
 
     @Autowired
-    private LuckyListColorService luckyListColorService;
+    private ColorCategoryService colorCategoryService;
 
     @PostMapping("/delete/astrologer/{id}")
     public String deleteAstrologer(@PathVariable("id") Integer id) {
@@ -142,13 +142,13 @@ public class AdminDashbordController {
                     String[] colorIds = colorsStr.split(",");
                     for (String colorIdStr : colorIds) {
                         Integer colorId = Integer.parseInt(colorIdStr.trim());
-                        Optional<LuckyListColor> colorOptional = luckyListColorService.findByLuckyListColorId(colorId);
+                        Optional<ColorCategory> colorOptional = colorCategoryService.findById(colorId);
 
                         if (colorOptional.isPresent()) {
-                            LuckyColorItem item = new LuckyColorItem();
+                            LuckyListColor item = new LuckyListColor();
                             item.setLuckyColor(luckyColor);
-                            item.setLuckyListColor(colorOptional.get());
-                            luckyColor.getLuckyColorItems().add(item);
+                            item.setColorCategory(colorOptional.get());
+                            luckyColor.getLuckyListColors().add(item);
                         }
                     }
 

@@ -1,6 +1,5 @@
 package com.matching.cloth.service;
 
-import com.matching.cloth.models.Clothing;
 import com.matching.cloth.models.MainColorCategory;
 import com.matching.cloth.models.SubColorCategory;
 import com.matching.cloth.repositories.SubColorCategoryRepository;
@@ -9,7 +8,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class SubColorCategoryService {
@@ -49,14 +47,6 @@ public class SubColorCategoryService {
 
     public void deleteSubColorCategory(int subColorCategoryId) {
         subColorCategoryRepository.deleteById(subColorCategoryId);
-    }
-
-    public List<SubColorCategory> findUniqueSubCategoriesByClothes(List<Clothing> clothes) {
-        return clothes.stream()
-                .map(Clothing::getSubColorCategory)
-                .filter(java.util.Objects::nonNull)
-                .distinct()
-                .collect(Collectors.toList());
     }
 
 }

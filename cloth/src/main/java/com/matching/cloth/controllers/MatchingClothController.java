@@ -13,15 +13,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
 import com.matching.cloth.models.Astrologer;
 import com.matching.cloth.models.Clothing;
 import com.matching.cloth.models.ColorTheory;
 import com.matching.cloth.models.LuckyColor;
-import com.matching.cloth.models.LuckyColorItem;
 import com.matching.cloth.models.LuckyColorType;
-import com.matching.cloth.models.LuckyListColor;
 import com.matching.cloth.models.User;
 import com.matching.cloth.service.AstrologerService;
 import com.matching.cloth.service.ClothService;
@@ -31,7 +29,8 @@ import com.matching.cloth.services.ColorTheoryService;
 
 import jakarta.servlet.http.HttpSession;
 
-@RestController
+// HTTP routes are registered by MatchClothColorController.
+@Component
 @RequestMapping("/api/matching")
 public class MatchingClothController {
 
@@ -84,8 +83,8 @@ public class MatchingClothController {
                     }
                 }
 
-                List<String> hexColors = lc.getLuckyColorItems().stream()
-                        .map(item -> item.getLuckyListColor().getLuckyListHex())
+                List<String> hexColors = lc.getLuckyListColors().stream()
+                        .map(item -> item.getColorCategory().getColorCategoryHex())
                         .collect(Collectors.toList());
 
                 // Assuming กาลกิณี is bad luck, others are good luck
@@ -153,12 +152,13 @@ public class MatchingClothController {
 
             // Build main_item object
             Map<String, Object> mainItem = new HashMap<>();
-            mainItem.put("clothId", mainCloth.getClothId());
-            mainItem.put("clothTypeName", mainCloth.getClothType().getTypeName());
-            mainItem.put("subHex", mainCloth.getSubColorCategory().getSubHex());
+            mainItem.put("clothId", mainCloth.getClothingId());
+            mainItem.put("clothTypeName", mainCloth.getClothingType().getClothingTypeName());
+            mainItem.put("subHex", mainCloth.getDominantColor() != null
+                    ? mainCloth.getDominantColor().getColorCategoryHex() : "#000000");
 
             // Determine candidate lists based on main item type
-            String mainTypeName = mainCloth.getClothType().getTypeName();
+            String mainTypeName = mainCloth.getClothingType().getClothingTypeName();
             List<Map<String, Object>> pantsCandidates = new ArrayList<>();
             List<Map<String, Object>> topsCandidates = new ArrayList<>();
             List<Map<String, Object>> outerCandidates = new ArrayList<>();
@@ -166,14 +166,14 @@ public class MatchingClothController {
             if ("เสื้อ".equals(mainTypeName) || "เสื้อคลุม".equals(mainTypeName)) {
                 // Main is top, get pants/skirts candidates
                 pantsCandidates = allUserClothes.stream()
-                        .filter(c -> "กางเกง".equals(c.getClothType().getTypeName())
-                                || "กระโปรง".equals(c.getClothType().getTypeName()))
+                        .filter(c -> "กางเกง".equals(c.getClothingType().getClothingTypeName())
+                                || "กระโปรง".equals(c.getClothingType().getClothingTypeName()))
                         .map(this::clothToMap)
                         .collect(Collectors.toList());
             } else if ("กางเกง".equals(mainTypeName) || "กระโปรง".equals(mainTypeName)) {
                 // Main is bottom, get tops candidates
                 topsCandidates = allUserClothes.stream()
-                        .filter(c -> "เสื้อ".equals(c.getClothType().getTypeName()))
+                        .filter(c -> "เสื้อ".equals(c.getClothingType().getClothingTypeName()))
                         .map(this::clothToMap)
                         .collect(Collectors.toList());
             }
@@ -181,7 +181,7 @@ public class MatchingClothController {
             // Get outer candidates if requested
             if (hasOuter) {
                 outerCandidates = allUserClothes.stream()
-                        .filter(c -> "เสื้อคลุม".equals(c.getClothType().getTypeName()))
+                        .filter(c -> "เสื้อคลุม".equals(c.getClothingType().getClothingTypeName()))
                         .map(this::clothToMap)
                         .collect(Collectors.toList());
             }
@@ -207,8 +207,8 @@ public class MatchingClothController {
                             }
                         }
 
-                        List<String> hexColors = lc.getLuckyColorItems().stream()
-                                .map(item -> item.getLuckyListColor().getLuckyListHex())
+                        List<String> hexColors = lc.getLuckyListColors().stream()
+                                .map(item -> item.getColorCategory().getColorCategoryHex())
                                 .collect(Collectors.toList());
 
                         // Assuming กาลกิณี is bad luck, others are good luck
@@ -251,9 +251,10 @@ public class MatchingClothController {
 
     private Map<String, Object> clothToMap(Clothing cloth) {
         Map<String, Object> map = new HashMap<>();
-        map.put("clothId", cloth.getClothId());
-        map.put("clothTypeName", cloth.getClothType().getTypeName());
-        map.put("subHex", cloth.getSubColorCategory().getSubHex());
+        map.put("clothId", cloth.getClothingId());
+        map.put("clothTypeName", cloth.getClothingType().getClothingTypeName());
+        map.put("subHex", cloth.getDominantColor() != null
+                ? cloth.getDominantColor().getColorCategoryHex() : "#000000");
         return map;
     }
 
@@ -283,15 +284,15 @@ public class MatchingClothController {
         return options.stream().map(option -> {
             Integer clothId = (Integer) option.get("clothId");
             Clothing cloth = allClothes.stream()
-                    .filter(c -> c.getClothId() == clothId)
+                    .filter(c -> c.getClothingId() == clothId)
                     .findFirst()
                     .orElse(null);
 
             Map<String, Object> enriched = new HashMap<>(option);
             if (cloth != null) {
-                enriched.put("clothImage", cloth.getClothImage());
+                enriched.put("clothImage", cloth.getClothingImage());
                 enriched.put("username", cloth.getUser().getUsername());
-                enriched.put("typeName", cloth.getClothType().getTypeName());
+                enriched.put("typeName", cloth.getClothingType().getClothingTypeName());
             }
             return enriched;
         }).collect(Collectors.toList());
