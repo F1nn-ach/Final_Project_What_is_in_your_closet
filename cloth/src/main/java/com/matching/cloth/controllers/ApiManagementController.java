@@ -36,8 +36,7 @@ public class ApiManagementController {
     @Async
     public CompletableFuture<ResponseEntity<Map<String, Object>>> removeBackground(
             @RequestParam("file") MultipartFile file, @RequestParam("username") String username) {
-        RestTemplate restTemplate = new RestTemplate();
-        String url = "http://127.0.0.1:5000/cloth/remove-background";
+        String url = pythonApiBaseUrl + "/cloth/remove-background";
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
@@ -62,8 +61,7 @@ public class ApiManagementController {
     @Async
     public CompletableFuture<ResponseEntity<Map<String, Object>>> classifyClothColor(
             @RequestBody Map<String, String> request) {
-        RestTemplate restTemplate = new RestTemplate();
-        String url = "http://127.0.0.1:5000/cloth/classify-color";
+        String url = pythonApiBaseUrl + "/cloth/classify-color";
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);

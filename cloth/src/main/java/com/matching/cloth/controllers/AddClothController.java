@@ -156,7 +156,9 @@ public class AddClothController {
             classifyHeaders.setContentType(MediaType.APPLICATION_JSON);
             classifyHeaders.set("Accept-Charset", "UTF-8");
 
-            Map<String, String> classifyRequest = Map.of("imageUrl", imageUrl);
+            // The classifier fetches this URL inside Docker; the browser uses imageUrl above.
+            String internalImageUrl = pythonApiBaseUrl + "/no_bg/" + username + "/" + imagePath;
+            Map<String, String> classifyRequest = Map.of("imageUrl", internalImageUrl);
             HttpEntity<Map<String, String>> classifyRequestEntity = new HttpEntity<>(classifyRequest, classifyHeaders);
 
             ResponseEntity<String> classifyResponse = restTemplate.postForEntity(classifyColorUrl, classifyRequestEntity, String.class);

@@ -11,6 +11,11 @@ CORS(app)
 NO_BG_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "no_bg")
 
 
+@app.route("/health")
+def health():
+    return jsonify({"status": "ok"})
+
+
 @app.route("/cloth/remove-background", methods=["POST"])
 def remove_background_route():
     if "file" not in request.files or "username" not in request.form:

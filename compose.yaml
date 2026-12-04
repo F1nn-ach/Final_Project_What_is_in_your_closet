@@ -1,0 +1,4 @@
+name: closet
+
+include:
+  - ./docker/docker-compose.yaml

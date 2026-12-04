@@ -1,13 +1,73 @@
-version: '3.8'
+name: closet
 
 services:
   db:
     image: mysql:8.0
-    container_name: clothing_db_mysql
-    restart: always
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: 1234
+      MYSQL_ROOT_PASSWORD: "1234"
       MYSQL_DATABASE: clothing_db
     ports:
       - "33071:3306"
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_bin
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql --protocol=TCP -h 127.0.0.1 -uroot clothing_db -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  backend:
+    build:
+      context: ../api_backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    volumes:
+      - processed_images:/app/no_bg
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 60s
+
+  frontend:
+    build:
+      context: ../cloth
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/clothing_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&useUnicode=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: "1234"
+      PYTHON_API_BASE_URL: http://backend:5000
+      IMAGE_BASE_URL: ${IMAGE_BASE_URL:-http://localhost:5000/no_bg/}
+      SPRING_JPA_DEFER_DATASOURCE_INITIALIZATION: "true"
+      SPRING_SQL_INIT_MODE: always
+      SPRING_SQL_INIT_DATA_LOCATIONS: file:/app/init.sql
+      SPRING_SQL_INIT_ENCODING: UTF-8
+      SPRING_MVC_ASYNC_REQUEST_TIMEOUT: 300000
+    volumes:
+      - ./init.sql:/app/init.sql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8081/user/login"]
+      interval: 10s
+      timeout: 10s
+      retries: 18
+      start_period: 60s
+
+volumes:
+  mysql_data:
+  processed_images:

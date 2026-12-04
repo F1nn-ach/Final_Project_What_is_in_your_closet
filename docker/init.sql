@@ -1,8 +1,10 @@
+-- Run after Hibernate creates the tables. Existing rows are kept on restart.
 insert into clothing_type (clothing_type_id, type_name) values 
 ("1", "เสื้อ"),
 ("2", "เสื้อคลุม"),
 ("3", "กางเกง"),
-("4", "กระโปรง");
+("4", "กระโปรง")
+ON DUPLICATE KEY UPDATE clothing_type_id = clothing_type_id;
 
 insert into lucky_color_type (lucky_color_type_id, lucky_color_type_name) values
 ("1", "กาลกิณี"),
@@ -15,12 +17,14 @@ insert into lucky_color_type (lucky_color_type_id, lucky_color_type_name) values
 ("8", "สุขภาพ"),
 ("9", "เสน่ห์"),
 ("10", "อำนาจ"),
-("11", "โชคดี");
+("11", "โชคดี")
+ON DUPLICATE KEY UPDATE lucky_color_type_id = lucky_color_type_id;
 
 INSERT INTO color_theory (color_theory_id, color_theory_name, description) VALUES
 (1, 'Complementary', 'การจับคู่สีที่อยู่ตรงข้ามกันบนวงล้อสี เพื่อให้ลุคโดดเด่นและมีคอนทราสต์'),
 (2, 'Analogous', 'การจับคู่สีที่อยู่ใกล้กันบนวงล้อสี เพื่อให้ลุคดูกลมกลืนและสบายตา'),
-(3, 'Triadic', 'การจับคู่สามสีที่มีระยะห่างเท่ากันบนวงล้อสี เพื่อให้ลุคดูสมดุลและมีชีวิตชีวา');
+(3, 'Triadic', 'การจับคู่สามสีที่มีระยะห่างเท่ากันบนวงล้อสี เพื่อให้ลุคดูสมดุลและมีชีวิตชีวา')
+ON DUPLICATE KEY UPDATE color_theory_id = color_theory_id;
 
 insert into color_category (color_category_id, color_category_hex, color_category_name) values
   (1,  '#FF0000', 'แดง'),
@@ -69,7 +73,8 @@ insert into color_category (color_category_id, color_category_hex, color_categor
   (44, '#FEFEFA', 'ขาวนวล'),
   (45, '#FFF8E7', 'ครีม'),
   (46, '#F8F8F8', 'ขาวอมเทา'),
-  (47, '#CDE7CA', 'เขียวชา');
+  (47, '#CDE7CA', 'เขียวชา')
+ON DUPLICATE KEY UPDATE color_category_id = color_category_id;
   
 
 
